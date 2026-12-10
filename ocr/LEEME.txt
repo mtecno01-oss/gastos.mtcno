@@ -1,0 +1,6 @@
+Carpeta ocr: lector de texto de tickets (funciona en el celular, sin internet).
+Contiene software de terceros, cada uno con su licencia:
+- tesseract.min.js y worker.min.js: Tesseract.js 5.1.1 (Apache-2.0), https://github.com/naptha/tesseract.js
+- tesseract-core-*.wasm.js: Tesseract.js-core 5.1.1, basado en Tesseract OCR (Apache-2.0)
+- spa.traineddata.gz: datos de idioma español de Tesseract OCR (Apache-2.0), distribuidos en @tesseract.js-data/spa
+Texto de la licencia Apache 2.0: LICENCIA-Apache-2.0.txt

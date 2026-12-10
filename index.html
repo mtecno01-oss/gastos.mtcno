@@ -1,0 +1,255 @@
+<!DOCTYPE html> <!-- Indica que es un documento HTML5 -->
+<html lang="es"> <!-- Raíz del documento (idiomas.js ajusta el idioma) -->
+<head> <!-- Información que no se ve en pantalla -->
+  <meta charset="UTF-8"> <!-- Permite tildes y ñ -->
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"> <!-- Ajusta el ancho al celular -->
+  <meta name="theme-color" content="#FBF9F7"> <!-- Color de la barra del celular -->
+  <title>MTECNO Gastos</title> <!-- Título de la pestaña -->
+  <link rel="manifest" href="manifest.json"> <!-- ENLACE a manifest.json: permite instalarla -->
+  <link rel="apple-touch-icon" href="icono-192.png"> <!-- Ícono para iPhone -->
+  <link rel="stylesheet" href="estilos.css"> <!-- ENLACE a estilos.css: el diseño -->
+</head>
+<body> <!-- Contenido visible. Los textos con data-i18n se traducen según el idioma (ver idiomas.js) -->
+  <div id="splash"><img src="logo-splash.jpg" alt="MTECNO"></div> <!-- Pantalla de inicio con tu logo -->
+
+  <header class="cabecera"> <!-- Barra superior: logo e interruptor Personal / Negocio -->
+    <img class="logo" src="logo-header.jpg" alt="MTECNO" width="40" height="40"> <!-- Tu logo -->
+    <div class="ambito"> <!-- Interruptor Personal / Negocio -->
+      <button type="button" data-amb="personal" class="activo" data-i18n="amb.personal">Personal</button> <!-- Gastos de la casa -->
+      <button type="button" data-amb="negocio" data-i18n="amb.negocio">Negocio</button> <!-- Gastos y ventas del negocio -->
+    </div>
+  </header>
+
+  <div id="periodo" class="periodo"> <!-- Selector de período: flechas y mes, año o todo -->
+    <button type="button" id="anterior" data-i18n-aria="per.anterior" aria-label="Período anterior">‹</button> <!-- Período anterior -->
+    <input type="month" id="mes" data-i18n-aria="per.mes" aria-label="Mes"> <!-- Selector de mes -->
+    <input type="number" id="anio" data-i18n-aria="per.anio" aria-label="Año" min="2000" max="2100" hidden> <!-- Selector de año -->
+    <span id="textoTodo" data-i18n="per.todo" hidden>Todo el historial</span> <!-- Cuando no hay período -->
+    <button type="button" id="siguiente" data-i18n-aria="per.siguiente" aria-label="Período siguiente">›</button> <!-- Período siguiente -->
+  </div>
+
+  <main> <!-- Contenido principal: una pantalla a la vez -->
+    <div data-vista="inicio"> <!-- INICIO -->
+      <div id="alertas" class="alertas"></div> <!-- Tarjetas de cobros y pagos por vencer -->
+      <h2 class="seccion" data-i18n="ini.resumen">Resumen</h2>
+      <div class="resumen"> <!-- Tres cifras del mes -->
+        <div class="saldo"><small id="etiqueta">SALDO</small><b id="balance">$ 0,00</b></div> <!-- Ingresos menos gastos -->
+        <div class="ingreso"><small data-i18n="ini.ingresos">INGRESOS</small><b id="ingresos">$ 0,00</b></div> <!-- Total de ingresos -->
+        <div class="gasto"><small data-i18n="ini.gastos">GASTOS</small><b id="gastos">$ 0,00</b></div> <!-- Total de gastos -->
+      </div>
+      <p id="compara" class="compara"></p> <!-- Margen y comparación con el mes anterior -->
+      <h2 class="seccion" data-i18n="ini.tIngresos">Ingresos</h2>
+      <div id="listaIngresos" class="lista-cat"></div> <!-- Ingresos por categoría -->
+      <h2 class="seccion" data-i18n="ini.tGastos">Gastos</h2>
+      <div id="listaGastos" class="lista-cat"></div> <!-- Gastos por categoría, con presupuestos -->
+    </div>
+
+    <div data-vista="analisis" hidden> <!-- ANÁLISIS -->
+      <div class="chips centro" id="rangoAn"> <!-- Mes o Año -->
+        <button type="button" class="chip activo" data-rango="mes" data-i18n="per.mes">Mes</button>
+        <button type="button" class="chip" data-rango="anio" data-i18n="per.anio">Año</button>
+      </div>
+      <div class="pildoras"> <!-- Gastos o Ingresos -->
+        <button type="button" class="pild activo" data-tan="gasto" data-i18n="an.gastos">🛒 Gastos</button>
+        <button type="button" class="pild" data-tan="ingreso" data-i18n="an.ingresos">💲 Ingresos</button>
+      </div>
+      <div id="grafico" class="grafico"></div> <!-- Gráfico circular con el total en el centro -->
+      <p id="resumenAn" class="compara"></p> <!-- Ingresos y gastos del período -->
+      <div id="listaAn" class="lista-cat"></div> <!-- Categorías con porcentaje y monto -->
+      <h2 class="seccion" id="tituloEvolucion">Últimos 6 meses</h2>
+      <p class="leyenda"><span><i class="in"></i><span data-i18n="an.leyIng">Ingresos</span></span><span><i class="ga"></i><span data-i18n="an.leyGas">Gastos</span></span></p> <!-- Leyenda de colores -->
+      <div id="evolucion" class="meses"></div> <!-- Columnas por mes -->
+      <section data-solo="negocio" hidden><h2 class="seccion" data-i18n="an.clientes">Mejores clientes</h2><div id="porCliente"></div></section> <!-- Solo modo Negocio -->
+      <section data-solo="negocio" hidden><h2 class="seccion" data-i18n="an.productos">Ventas por producto</h2><div id="porProducto"></div></section> <!-- Solo modo Negocio -->
+      <h2 class="seccion" id="tituloMetodo">Cómo pagas</h2>
+      <div id="porMetodo"></div> <!-- Métodos de pago -->
+    </div>
+
+    <div data-vista="movs" hidden> <!-- MOVIMIENTOS -->
+      <h1 class="titulo-vista" data-i18n="mov.titulo">MOVIMIENTOS</h1>
+      <div class="buscador"> <!-- Búsqueda y filtros -->
+        <input type="search" id="buscar" data-i18n-ph="mov.buscar" placeholder="Buscar movimientos" data-i18n-aria="mov.buscar" aria-label="Buscar movimientos"> <!-- Búsqueda de texto -->
+        <button type="button" id="abrirFiltros" class="icono-filtro" data-i18n-aria="mov.filtros" aria-label="Filtros"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4"/></svg></button> <!-- Abre los filtros -->
+      </div>
+      <p id="resumenMovs" class="compara"></p> <!-- Cantidad y totales de lo que se ve -->
+      <div id="lista"></div> <!-- Movimientos agrupados por día -->
+    </div>
+
+    <div data-vista="pend" hidden> <!-- PENDIENTES -->
+      <h1 class="titulo-vista" data-i18n="pen.titulo">PENDIENTES</h1>
+      <h2 class="seccion" data-i18n="pen.cobrar">Por cobrar</h2>
+      <p class="compara"><span data-i18n="pen.total">Total:</span> <b id="totalCobrar">$ 0,00</b></p>
+      <ul id="porCobrar" class="lista-mov"></ul> <!-- Ventas que aún no cobraste -->
+      <h2 class="seccion" data-i18n="pen.pagar">Por pagar</h2>
+      <p class="compara"><span data-i18n="pen.total">Total:</span> <b id="totalPagar">$ 0,00</b></p>
+      <ul id="porPagar" class="lista-mov"></ul> <!-- Deudas que aún no pagaste -->
+    </div>
+
+    <div data-vista="ajustes" hidden> <!-- AJUSTES -->
+      <h1 class="titulo-vista" data-i18n="aj.titulo">AJUSTES</h1>
+      <button type="button" class="fila-aj" data-hoja="hojaCategorias"><span class="ico-aj" style="background:#2E6FBA22">🗂️</span><span data-i18n="aj.categorias">Categorías y presupuestos</span><i>›</i></button> <!-- Editor de categorías -->
+      <button type="button" class="fila-aj" data-hoja="hojaIdioma"><span class="ico-aj" style="background:#8A4FA822">🌐</span><span><span data-i18n="aj.idioma">Idioma</span><small id="idiomaActual" class="valor"></small></span><i>›</i></button> <!-- Cambiar el idioma -->
+      <button type="button" class="fila-aj" data-hoja="hojaDatos"><span class="ico-aj" style="background:#EC407A22">📤</span><span data-i18n="aj.datos">Importar y exportar</span><i>›</i></button> <!-- Documentos CSV y copias -->
+      <button type="button" class="fila-aj" data-hoja="hojaLegal"><span class="ico-aj" style="background:#3A8F5A22">🔒</span><span data-i18n="aj.legal">Legal y privacidad</span><i>›</i></button> <!-- Términos y política -->
+      <button type="button" class="fila-aj peligro" id="borrarTodo"><span class="ico-aj" style="background:#D6454522">🗑️</span><span data-i18n="aj.borrar">Borrar todos mis datos</span><i>›</i></button> <!-- Elimina todo de este dispositivo -->
+      <p class="version" data-i18n="aj.version">MTECNO Gastos · versión 2</p>
+    </div>
+  </main>
+
+  <button type="button" id="fab" class="fab" data-i18n-aria="fab.nuevo" aria-label="Nuevo movimiento">+</button> <!-- Botón flotante para agregar un movimiento -->
+
+  <nav> <!-- Barra inferior con cinco pestañas -->
+    <button type="button" data-ir="inicio" class="activo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg><span data-i18n="nav.inicio">Inicio</span></button>
+    <button type="button" data-ir="analisis"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3v9h9"/></svg><span data-i18n="nav.analisis">Análisis</span></button>
+    <button type="button" data-ir="movs"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/></svg><span data-i18n="nav.movs">Movimientos</span></button>
+    <button type="button" data-ir="pend" id="navPend"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span data-i18n="nav.pend">Pendientes</span></button>
+    <button type="button" data-ir="ajustes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg><span data-i18n="nav.ajustes">Ajustes</span></button>
+  </nav>
+
+  <div id="hojaNuevo" class="modal hoja" hidden> <!-- HOJA: nuevo movimiento (también sirve para editar) -->
+    <div class="caja">
+      <div class="hoja-cab"><button type="button" class="cerrar" data-cerrar data-i18n-aria="frm.cerrar" aria-label="Cerrar">✕</button><h2 id="tituloHoja">Nuevo movimiento</h2></div>
+      <section id="escaner" class="escaner"> <!-- Escanear un ticket de compra -->
+        <div class="copia"> <!-- Dos formas de elegir la foto -->
+          <label class="boton"><span data-i18n="esc.boton1">📷 Escanear ticket</span> <input type="file" id="fotoCamara" accept="image/*" capture="environment" hidden></label> <!-- Abre la cámara -->
+          <label class="boton"><span data-i18n="esc.boton2">Elegir de la galería</span> <input type="file" id="fotoGaleria" accept="image/*" hidden></label> <!-- Elige una foto guardada -->
+        </div>
+        <div id="estadoEscaneo" class="ayuda" hidden> <!-- Progreso de la lectura -->
+          <progress id="progreso" max="100" value="0"></progress>
+          <span id="textoEscaneo"></span>
+        </div>
+        <div id="resultadoEscaneo" hidden> <!-- Resultado: el formulario de abajo ya está completado -->
+          <p id="avisoEscaneo"></p>
+          <label class="chk"><input type="checkbox" id="guardarFoto"> <span data-i18n="esc.guardarFoto">Guardar la foto del ticket con este gasto</span></label> <!-- Opcional: la foto queda en este dispositivo -->
+          <details class="ayuda"><summary data-i18n="esc.verTexto">Ver el texto leído</summary><pre id="textoLeido"></pre></details> <!-- Para verificar -->
+        </div>
+        <p class="ayuda" data-i18n="esc.ayuda">La lectura se hace en tu celular, sin internet. Puede equivocarse: revisa siempre los datos antes de guardar.</p>
+      </section>
+      <form id="formulario"> <!-- Formulario para agregar o editar un movimiento -->
+        <select id="tipo" hidden data-i18n-aria="frm.tipo" aria-label="Tipo"> <!-- Gasto o ingreso (se elige con los botones de abajo) -->
+          <option value="gasto">Gasto</option>
+          <option value="ingreso">Ingreso</option>
+        </select>
+        <div class="pildoras"> <!-- Botones Gasto / Ingreso -->
+          <button type="button" class="pild activo" data-tipo="gasto" data-i18n="frm.gasto">Gasto</button>
+          <button type="button" class="pild" data-tipo="ingreso" data-i18n="frm.ingreso">Ingreso</button>
+        </div>
+        <input type="number" id="monto" class="monto-grande" data-i18n-ph="frm.monto" placeholder="Monto" step="0.01" min="0.01" required data-i18n-aria="frm.monto" aria-label="Monto"> <!-- Monto obligatorio -->
+        <select id="categoria" required data-i18n-aria="frm.cat" aria-label="Categoría"></select> <!-- app llena las categorías según el tipo -->
+        <select id="metodo" required data-i18n-aria="frm.metodo" aria-label="Método de pago"> <!-- Cómo pagas o cobras -->
+          <option value="Efectivo" data-i18n="met.Efectivo">Efectivo</option>
+          <option value="Débito" data-i18n="met.Débito">Débito</option>
+          <option value="Crédito" data-i18n="met.Crédito">Crédito</option>
+          <option value="Transferencia" data-i18n="met.Transferencia">Transferencia</option>
+        </select>
+        <input type="date" id="fecha" required data-i18n-aria="frm.fecha" aria-label="Fecha"> <!-- Fecha del movimiento -->
+        <input type="text" id="nota" data-i18n-ph="frm.nota" placeholder="Nota (opcional)" maxlength="80" data-i18n-aria="frm.nota" aria-label="Nota (opcional)"> <!-- Detalle opcional -->
+        <div id="datosVenta" class="doble" hidden> <!-- Solo en modo Negocio -->
+          <input type="text" id="cliente" data-i18n-ph="frm.cliente" placeholder="Cliente o prov." maxlength="40" data-i18n-aria="frm.clienteAria" aria-label="Cliente o proveedor">
+          <input type="text" id="producto" data-i18n-ph="frm.producto" placeholder="Producto" maxlength="40" data-i18n-aria="frm.producto" aria-label="Producto">
+        </div>
+        <label class="chk"><input type="checkbox" id="pendiente"> <span data-i18n="frm.pendiente">Queda pendiente de cobrar o pagar</span></label> <!-- Marca un cobro o pago futuro -->
+        <label id="lVence" hidden><span data-i18n="frm.vence">Vence el</span> <input type="date" id="vence" data-i18n-aria="frm.vence" aria-label="Vence el"></label> <!-- Fecha de vencimiento -->
+        <button type="submit" id="btnGuardar" class="primario">Guardar</button> <!-- Envía el formulario -->
+        <button type="button" id="btnBorrarMov" class="peligro-btn" data-i18n="frm.borrar" hidden>Borrar movimiento</button> <!-- Solo al editar: borra el movimiento -->
+      </form>
+    </div>
+  </div>
+
+  <div id="hojaFiltros" class="modal hoja" hidden> <!-- HOJA: filtros de Movimientos -->
+    <div class="caja">
+      <div class="hoja-cab"><button type="button" class="cerrar" data-cerrar data-i18n-aria="frm.cerrar" aria-label="Cerrar">✕</button><h2 data-i18n="fil.titulo">Filtros</h2></div>
+      <h3 class="rotulo" data-i18n="fil.periodo">Período</h3><div id="chRango" class="chips"></div>
+      <h3 class="rotulo" data-i18n="fil.tipo">Tipo</h3><div id="chTipo" class="chips"></div>
+      <h3 class="rotulo" data-i18n="fil.estado">Estado</h3><div id="chEstado" class="chips"></div>
+      <h3 class="rotulo" data-i18n="fil.metodo">Método de pago</h3><div id="chMetodo" class="chips"></div>
+      <h3 class="rotulo" data-i18n="fil.cats">Categorías</h3><div id="chCategoria" class="chips"></div>
+      <div class="copia mt"><button type="button" id="limpiarFiltros" data-i18n="fil.limpiar">Limpiar</button><button type="button" class="primario" data-cerrar data-i18n="fil.guardar">Guardar</button></div>
+    </div>
+  </div>
+
+  <div id="hojaCategorias" class="modal hoja" hidden> <!-- HOJA: categorías y presupuestos -->
+    <div class="caja">
+      <div class="hoja-cab"><button type="button" class="cerrar" data-cerrar data-i18n-aria="frm.cerrar" aria-label="Cerrar">✕</button><h2 data-i18n="cat.titulo">Categorías y presupuestos</h2></div>
+      <p class="ayuda" data-i18n="cat.ayuda">Toca el ícono para cambiarlo. El presupuesto es mensual y se muestra en Inicio.</p>
+      <ul id="listaCategorias"></ul> <!-- app dibuja tus categorías -->
+      <form id="formCategoria"> <!-- Crear una categoría de gasto -->
+        <div class="doble"><input type="text" id="catNombre" data-i18n-ph="cat.nueva" placeholder="Nueva categoría" maxlength="20" required data-i18n-aria="cat.nombreAria" aria-label="Nombre de la categoría"><input type="text" id="catIcono" data-i18n-ph="cat.icono" placeholder="Ícono (emoji)" maxlength="8" data-i18n-aria="cat.iconoAria" aria-label="Ícono"></div>
+        <input type="number" id="catPresupuesto" data-i18n-ph="cat.presupuesto" placeholder="Presupuesto mensual (opcional)" min="0" step="0.01" data-i18n-aria="cat.presAria" aria-label="Presupuesto mensual">
+        <button type="submit" class="primario" data-i18n="cat.agregar">Agregar categoría</button>
+      </form>
+    </div>
+  </div>
+
+  <div id="hojaIdioma" class="modal hoja" hidden> <!-- HOJA: idioma -->
+    <div class="caja">
+      <div class="hoja-cab"><button type="button" class="cerrar" data-cerrar data-i18n-aria="frm.cerrar" aria-label="Cerrar">✕</button><h2 data-i18n="idi.titulo">Idioma</h2></div>
+      <p class="ayuda" data-i18n="idi.ayuda">Por defecto, la app usa el idioma de tu dispositivo.</p>
+      <div id="listaIdiomas"></div> <!-- app dibuja las opciones -->
+    </div>
+  </div>
+
+  <div id="hojaDatos" class="modal hoja" hidden> <!-- HOJA: importar y exportar -->
+    <div class="caja">
+      <div class="hoja-cab"><button type="button" class="cerrar" data-cerrar data-i18n-aria="frm.cerrar" aria-label="Cerrar">✕</button><h2 data-i18n="dat.titulo">Importar y exportar</h2></div>
+      <p class="ayuda" data-i18n="dat.ayuda">Exporta tus movimientos a un archivo CSV (se abre en Excel o Google Sheets) o importa uno con tus ingresos y egresos anotados.</p>
+      <div class="copia"> <!-- Botones lado a lado -->
+        <button id="exportarCsv" type="button" data-i18n="dat.exportar">Exportar a Excel (CSV)</button> <!-- Descarga todos los movimientos en CSV -->
+        <label class="boton"><span data-i18n="dat.importar">Importar archivo</span> <input type="file" id="importar" accept=".csv,.txt,.json,text/csv,application/json" hidden></label> <!-- Acepta CSV o copia JSON -->
+      </div>
+      <div class="copia">
+        <button id="plantillaCsv" type="button" data-i18n="dat.plantilla">Plantilla para llenar</button> <!-- Descarga un CSV de ejemplo -->
+        <button id="exportar" type="button" data-i18n="dat.json">Copia completa (JSON)</button> <!-- Respaldo de todo, con categorías -->
+      </div>
+      <details class="ayuda"> <!-- Explicación del formato -->
+        <summary data-i18n="dat.comoSummary">¿Cómo debe ser el archivo?</summary>
+        <p data-i18n-html="dat.como1">La primera fila lleva los nombres de las columnas. Las básicas son <b>Fecha</b> (31/12/2026 o 2026-12-31), <b>Tipo</b> (Ingreso o Gasto) y <b>Monto</b>. Opcionales: Categoría, Método, Nota, Ámbito (Personal o Negocio), Cliente o proveedor, Producto, Estado (Pendiente) y Vence.</p>
+        <p data-i18n-html="dat.como2">En lugar de Tipo y Monto puedes usar dos columnas: <b>Ingreso</b> y <b>Egreso</b>. Si no hay Tipo, los montos positivos son ingresos y los negativos, gastos. Acepta separador coma, punto y coma o tabulación. Los movimientos repetidos no se duplican.</p>
+      </details>
+    </div>
+  </div>
+
+  <div id="hojaLegal" class="modal hoja" hidden> <!-- HOJA: términos y privacidad -->
+    <div class="caja">
+      <div class="hoja-cab"><button type="button" class="cerrar" data-cerrar data-i18n-aria="frm.cerrar" aria-label="Cerrar">✕</button><h2 data-i18n="leg.titulo">Legal y privacidad</h2></div>
+      <div id="legalMas" class="legal"></div> <!-- vistas.js dibuja aquí los textos legales en tu idioma -->
+      <p id="registroAcep" class="vacio"></p> <!-- Registro de cuándo aceptaste -->
+    </div>
+  </div>
+
+  <div id="modalLegal" class="modal" hidden> <!-- Ventana de aceptación (primera vez o si cambian los términos) -->
+    <div class="caja">
+      <h2 data-i18n="leg.antes">Antes de empezar</h2>
+      <p data-i18n="leg.lee">Lee y acepta los términos y la política de privacidad para usar la app.</p>
+      <div id="legalModal" class="legal"></div> <!-- vistas.js dibuja aquí los textos legales en tu idioma -->
+      <label class="chk"><input type="checkbox" id="acepto"> <span data-i18n="leg.acepto">Acepto los términos y la política de privacidad</span></label> <!-- Casilla obligatoria -->
+      <button id="continuar" type="button" class="primario" data-i18n="leg.continuar" disabled>Continuar</button> <!-- Se activa al marcar la casilla -->
+    </div>
+  </div>
+
+  <div id="modalTicket" class="modal" hidden> <!-- Ventana para ver la foto de un ticket guardado -->
+    <div class="caja">
+      <img id="imgTicket" data-i18n-alt="esc.fotoAlt" alt="Foto del ticket">
+      <button id="cerrarTicket" type="button" data-i18n="frm.cerrar">Cerrar</button>
+    </div>
+  </div>
+
+  <div id="dialogo" class="modal dialogo" hidden> <!-- Ventana propia para avisos, confirmaciones y preguntas (reemplaza a los avisos del navegador, que a veces están bloqueados) -->
+    <div class="caja">
+      <p id="dlgTexto"></p>
+      <input type="text" id="dlgCampo" hidden aria-label="Texto">
+      <div class="copia">
+        <button type="button" id="dlgCancelar" hidden></button>
+        <button type="button" id="dlgOk" class="primario"></button>
+      </div>
+    </div>
+  </div>
+  <div id="toast" role="status"></div> <!-- Mensaje breve (Guardado, Borrado) -->
+
+  <script src="idiomas.js"></script> <!-- ENLACE a idiomas.js: textos en varios idiomas y detección del idioma del dispositivo (va primero) -->
+  <script src="app.js"></script> <!-- ENLACE a app.js: datos, categorías y ayudas (sin dibujar nada) -->
+  <script src="vistas.js"></script> <!-- ENLACE a vistas.js: dibuja las pantallas y maneja la navegación (usa lo de app.js) -->
+  <script src="archivos.js"></script> <!-- ENLACE a archivos.js: importar y exportar documentos -->
+  <script src="escaner.js"></script> <!-- ENLACE a escaner.js: escanear tickets (carga la carpeta ocr/ solo al escanear) -->
+</body>
+</html>
