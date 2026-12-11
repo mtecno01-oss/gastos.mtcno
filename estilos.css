@@ -54,6 +54,13 @@ main { max-width: 560px; margin: 0 auto; padding: 6px 20px 170px; } /* Contenido
 .resumen .saldo { --tono: #D6E2FB; } .resumen .ingreso { --tono: #D2F0E2; } .resumen .gasto { --tono: #FADCDC; } /* Color de cada marcador */
 .resumen b { display: block; margin-top: 8px; font-size: clamp(.82rem, 3.8vw, 1.25rem); font-weight: 500; overflow-wrap: anywhere; } /* Cifras que se achican si son muy largas */
 #balance.neg { color: var(--rojo); } /* Saldo negativo en rojo */
+.saldo-acum { display: grid; justify-items: center; gap: 10px; margin: 34px 0 22px; padding: 30px 16px; border: 1px solid #D6E2FB; border-radius: 24px; background: linear-gradient(145deg, #fff, #EEF3FF); box-shadow: 0 8px 24px rgba(30, 79, 208, .08); } /* Saldo histórico destacado */
+.saldo-acum small, .saldo-partes small { color: var(--suave); font-size: .72rem; letter-spacing: .09em; text-align: center; } /* Etiquetas de los totales acumulados */
+.saldo-acum b { color: var(--marca); font-size: clamp(1.8rem, 8vw, 2.8rem); font-weight: 700; text-align: center; overflow-wrap: anywhere; } /* Monto neto histórico */
+.saldo-acum b.neg { color: var(--rojo); } /* Saldo acumulado negativo */
+.saldo-partes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; } /* Totales de ingresos y gastos */
+.saldo-partes > div { display: grid; align-content: center; gap: 10px; min-height: 92px; padding: 14px 8px; border: 1px solid var(--linea); border-radius: 16px; background: rgba(255,255,255,.8); text-align: center; }
+.saldo-partes b { font-size: clamp(.9rem, 4vw, 1.2rem); font-weight: 600; overflow-wrap: anywhere; }
 .alertas { display: grid; gap: 8px; margin: 6px 0 4px; } /* Tarjetas de aviso */
 .tarjeta { text-align: left; font-weight: 600; background: #FFF4D6; border: 1px solid #E0A100; border-radius: 14px; padding: 12px 14px; } /* Aviso ámbar */
 .tarjeta.roja { background: #FBE4E1; border-color: var(--rojo); color: var(--rojo); } /* Aviso rojo */
@@ -128,10 +135,11 @@ input[type="search"] { flex: 1; min-width: 0; border-radius: 999px; padding: 12p
 /* ----- Botón + y barra inferior ----- */
 .fab { position: fixed; right: 18px; bottom: calc(84px + env(safe-area-inset-bottom, 0px)); width: 58px; height: 58px; padding: 0 0 3px; border: 0; border-radius: 50%; background: linear-gradient(135deg, #3B6BE8, #1E4FD0); color: #fff; font-size: 2rem; line-height: 1; display: grid; place-items: center; box-shadow: var(--sombra); z-index: 40; } /* Botón flotante + */
 nav { position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; display: flex; background: rgba(255, 255, 255, .97); border-top: 1px solid var(--linea); padding: 6px 4px calc(6px + env(safe-area-inset-bottom, 0px)); } /* Barra inferior */
-nav button { flex: 1; position: relative; border: 0; background: none; display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 6px 0; min-width: 0; font-size: .66rem; color: var(--suave); white-space: nowrap; } /* Pestaña */
+nav button { flex: 1; position: relative; border: 0; background: none; display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 6px 0; min-width: 0; font-size: .62rem; color: var(--suave); white-space: nowrap; } /* Pestaña; tipografía compacta para seis accesos */
 nav svg { width: 24px; height: 24px; } /* Ícono de la pestaña */
 nav button.activo { color: var(--marca); font-weight: 600; } /* Pestaña actual */
 .insignia { position: absolute; top: 0; left: calc(50% + 6px); min-width: 16px; padding: 0 4px; border-radius: 8px; background: var(--rojo); color: #fff; font-size: .64rem; line-height: 16px; text-align: center; } /* Cantidad de pendientes */
+@media (max-width: 380px) { nav button { font-size: .55rem; } nav svg { width: 22px; height: 22px; } } /* Evita que los seis nombres se monten en teléfonos angostos */
 
 /* ----- Hojas que suben desde abajo ----- */
 .modal { position: fixed; inset: 0; z-index: 90; display: flex; align-items: flex-end; justify-content: center; background: rgba(20, 24, 40, .5); } /* Fondo oscuro */

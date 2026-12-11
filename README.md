@@ -4,7 +4,7 @@ Aplicación web progresiva (PWA) para registrar ingresos y gastos personales o d
 
 ## Usar la aplicación
 
-Cuando termine la publicación, abre **[MTECNO Gastos](https://mtecno01-oss.github.io/gastos.mtcno/)** desde un navegador actualizado. Para instalarla no hace falta descargar un APK:
+Abre **[MTECNO Gastos](https://mtecno01-oss.github.io/gastos.mtcno/)** desde un navegador actualizado. Para instalarla no hace falta descargar un APK:
 
 - **Android:** abre el enlace en Chrome y elige **Instalar aplicación** o **Agregar a pantalla principal** en el menú del navegador.
 - **iPhone/iPad:** abre el enlace en Safari, toca **Compartir** y selecciona **Agregar a pantalla de inicio**.
@@ -18,7 +18,7 @@ Los movimientos se guardan localmente en el navegador y dispositivo que utilizas
 
 ## Publicación
 
-El workflow [`.github/workflows/pages.yml`](.github/workflows/pages.yml) publica la carpeta raíz en GitHub Pages cada vez que se actualiza la rama `main`, y también permite iniciar una publicación manualmente desde **Actions**. El código fuente puede consultarse y descargarse desde este repositorio público.
+GitHub Pages publica directamente la carpeta raíz de la rama `main`; los cambios se despliegan al actualizar esa rama. El código fuente puede consultarse y descargarse desde este repositorio público.
 
 ## Reconocimientos
 

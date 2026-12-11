@@ -5,7 +5,8 @@ const TEXTOS = {
   es: {
     "amb.personal": "Personal", "amb.negocio": "Negocio",
     "per.anterior": "Período anterior", "per.siguiente": "Período siguiente", "per.mes": "Mes", "per.anio": "Año", "per.todo": "Todo el historial",
-    "nav.inicio": "Inicio", "nav.analisis": "Análisis", "nav.movs": "Movimientos", "nav.pend": "Pendientes", "nav.ajustes": "Ajustes", "fab.nuevo": "Nuevo movimiento",
+    "nav.inicio": "Inicio", "nav.analisis": "Análisis", "nav.saldo": "Saldo actual", "nav.movs": "Movimientos", "nav.pend": "Pendientes", "nav.ajustes": "Ajustes", "fab.nuevo": "Nuevo movimiento",
+    "sal.titulo": "SALDO ACTUAL", "sal.ayuda": "Ingresos menos gastos concretados de todo el historial.", "sal.neto": "SALDO ACUMULADO", "sal.ingresos": "INGRESOS CONCRETADOS", "sal.gastos": "GASTOS CONCRETADOS", "sal.ambito": "El total corresponde al ámbito seleccionado.",
     "ini.resumen": "Resumen", "ini.saldo": "SALDO", "ini.ganancia": "GANANCIA", "ini.ingresos": "INGRESOS", "ini.gastos": "GASTOS", "ini.tIngresos": "Ingresos", "ini.tGastos": "Gastos",
     "ini.sinIngresos": "Sin ingresos este mes.", "ini.sinGastos": "Sin gastos este mes.", "ini.de": "de {monto}", "ini.margen": "Margen {n}%",
     "ini.varVentas": "{flecha} {n}% ventas vs mes anterior", "ini.varGastos": "{flecha} {n}% gastos vs mes anterior",
@@ -61,7 +62,8 @@ const TEXTOS = {
   en: {
     "amb.personal": "Personal", "amb.negocio": "Business",
     "per.anterior": "Previous period", "per.siguiente": "Next period", "per.mes": "Month", "per.anio": "Year", "per.todo": "All history",
-    "nav.inicio": "Home", "nav.analisis": "Analysis", "nav.movs": "Transactions", "nav.pend": "Pending", "nav.ajustes": "Settings", "fab.nuevo": "New transaction",
+    "nav.inicio": "Home", "nav.analisis": "Analysis", "nav.saldo": "Balance", "nav.movs": "Transactions", "nav.pend": "Pending", "nav.ajustes": "Settings", "fab.nuevo": "New transaction",
+    "sal.titulo": "CURRENT BALANCE", "sal.ayuda": "Completed income minus expenses across all history.", "sal.neto": "ACCUMULATED BALANCE", "sal.ingresos": "COMPLETED INCOME", "sal.gastos": "COMPLETED EXPENSES", "sal.ambito": "The total reflects the selected area.",
     "ini.resumen": "Summary", "ini.saldo": "BALANCE", "ini.ganancia": "PROFIT", "ini.ingresos": "INCOME", "ini.gastos": "EXPENSES", "ini.tIngresos": "Income", "ini.tGastos": "Expenses",
     "ini.sinIngresos": "No income this month.", "ini.sinGastos": "No expenses this month.", "ini.de": "of {monto}", "ini.margen": "Margin {n}%",
     "ini.varVentas": "{flecha} {n}% sales vs last month", "ini.varGastos": "{flecha} {n}% expenses vs last month",
@@ -117,7 +119,8 @@ const TEXTOS = {
   pt: {
     "amb.personal": "Pessoal", "amb.negocio": "Negócio",
     "per.anterior": "Período anterior", "per.siguiente": "Próximo período", "per.mes": "Mês", "per.anio": "Ano", "per.todo": "Todo o histórico",
-    "nav.inicio": "Início", "nav.analisis": "Análise", "nav.movs": "Lançamentos", "nav.pend": "Pendentes", "nav.ajustes": "Ajustes", "fab.nuevo": "Novo lançamento",
+    "nav.inicio": "Início", "nav.analisis": "Análise", "nav.saldo": "Saldo atual", "nav.movs": "Lançamentos", "nav.pend": "Pendentes", "nav.ajustes": "Ajustes", "fab.nuevo": "Novo lançamento",
+    "sal.titulo": "SALDO ATUAL", "sal.ayuda": "Receitas menos despesas concluídas de todo o histórico.", "sal.neto": "SALDO ACUMULADO", "sal.ingresos": "RECEITAS CONCLUÍDAS", "sal.gastos": "DESPESAS CONCLUÍDAS", "sal.ambito": "O total corresponde ao âmbito selecionado.",
     "ini.resumen": "Resumo", "ini.saldo": "SALDO", "ini.ganancia": "LUCRO", "ini.ingresos": "RECEITAS", "ini.gastos": "DESPESAS", "ini.tIngresos": "Receitas", "ini.tGastos": "Despesas",
     "ini.sinIngresos": "Sem receitas neste mês.", "ini.sinGastos": "Sem despesas neste mês.", "ini.de": "de {monto}", "ini.margen": "Margem {n}%",
     "ini.varVentas": "{flecha} {n}% vendas vs mês anterior", "ini.varGastos": "{flecha} {n}% despesas vs mês anterior",
@@ -173,7 +176,8 @@ const TEXTOS = {
   fr: {
     "amb.personal": "Personnel", "amb.negocio": "Entreprise",
     "per.anterior": "Période précédente", "per.siguiente": "Période suivante", "per.mes": "Mois", "per.anio": "Année", "per.todo": "Tout l'historique",
-    "nav.inicio": "Accueil", "nav.analisis": "Analyse", "nav.movs": "Opérations", "nav.pend": "En attente", "nav.ajustes": "Réglages", "fab.nuevo": "Nouvelle opération",
+    "nav.inicio": "Accueil", "nav.analisis": "Analyse", "nav.saldo": "Solde actuel", "nav.movs": "Opérations", "nav.pend": "En attente", "nav.ajustes": "Réglages", "fab.nuevo": "Nouvelle opération",
+    "sal.titulo": "SOLDE ACTUEL", "sal.ayuda": "Revenus moins dépenses réalisées sur tout l’historique.", "sal.neto": "SOLDE CUMULÉ", "sal.ingresos": "REVENUS RÉALISÉS", "sal.gastos": "DÉPENSES RÉALISÉES", "sal.ambito": "Le total correspond au périmètre sélectionné.",
     "ini.resumen": "Résumé", "ini.saldo": "SOLDE", "ini.ganancia": "BÉNÉFICE", "ini.ingresos": "REVENUS", "ini.gastos": "DÉPENSES", "ini.tIngresos": "Revenus", "ini.tGastos": "Dépenses",
     "ini.sinIngresos": "Aucun revenu ce mois-ci.", "ini.sinGastos": "Aucune dépense ce mois-ci.", "ini.de": "sur {monto}", "ini.margen": "Marge {n}%",
     "ini.varVentas": "{flecha} {n}% de ventes vs mois précédent", "ini.varGastos": "{flecha} {n}% de dépenses vs mois précédent",

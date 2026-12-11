@@ -83,13 +83,20 @@ function donut(caja, datosCat, total, tipo) { // Gráfico circular con el total 
   const svg = nuevo("svg", { viewBox: "0 0 42 42", role: "img", "aria-label": t("an.donutAria") }); // Dibujo de 42 x 42
   svg.append(nuevo("circle", { cx: 21, cy: 21, r: 15.9155, fill: "none", stroke: "#EEE8E2", "stroke-width": 5 })); // Anillo de fondo
   const g = nuevo("g", { transform: "rotate(-90 21 21)" }); // Grupo girado para empezar arriba
+  const etiquetasPct = []; // Porcentajes que se dibujan encima de los segmentos
   let acum = 0; // Porcentaje ya dibujado
   if (total) for (const nombre of Object.keys(datosCat)) { // Un arco por categoría
     const pct = datosCat[nombre] / total * 100; // Su porcentaje
     g.append(nuevo("circle", { cx: 21, cy: 21, r: 15.9155, fill: "none", stroke: infoCat(nombre, tipo).color, "stroke-width": 5, "stroke-dasharray": pct + " " + (100 - pct), "stroke-dashoffset": -acum })); // Arco de su color
+    if (pct >= 7) { // Etiqueta dentro del segmento si tiene espacio suficiente
+      const ang = (-90 + (acum + pct / 2) * 3.6) * Math.PI / 180; // Ángulo medio del segmento
+      const x = 21 + 15.9155 * Math.cos(ang), y = 21 + 15.9155 * Math.sin(ang); // Punto medio del anillo
+      const etiqueta = nuevo("text", { x, y, "text-anchor": "middle", "dominant-baseline": "central", "font-size": 2, "font-weight": 700, fill: "#fff", stroke: "#263238", "stroke-width": .35, "paint-order": "stroke", "pointer-events": "none" }); // Texto contrastado sobre el color
+      etiqueta.textContent = Math.round(pct) + "%"; etiquetasPct.push(etiqueta); // Porcentaje del segmento
+    }
     acum += pct; // Suma al total dibujado
   } // Fin del for
-  svg.append(g); // Agrega los arcos
+  svg.append(g, ...etiquetasPct); // Agrega arcos y etiquetas derechas encima de ellos
   const t1 = nuevo("text", { x: 21, y: 19.4, "text-anchor": "middle", "font-size": 2.6, fill: "#6B7280" }); // Título del centro
   t1.textContent = tipo === "ingreso" ? t("an.donutI") : t("an.donutG"); // Texto
   const t2 = nuevo("text", { x: 21, y: 24.4, "text-anchor": "middle", "font-size": 3.8, "font-weight": 700, fill: "#1F2430" }); // Monto del centro
@@ -189,6 +196,14 @@ function renderInicio(todos) { // Dibuja Inicio: resumen del mes y listas de ing
   llenarLista($("listaIngresos"), agrupar(delMes.filter((g) => tipoDe(g) === "ingreso")), "ingreso", t("ini.sinIngresos"), false); // Lista de ingresos
   llenarLista($("listaGastos"), agrupar(delMes.filter((g) => tipoDe(g) === "gasto")), "gasto", t("ini.sinGastos"), true); // Lista de gastos (con presupuestos)
 } // Fin de renderInicio
+
+// ---------- Saldo acumulado ----------
+function renderSaldo(todos) { // Total histórico de movimientos concretados del ámbito actual
+  const ingresos = suma(todos, "ingreso"), gastosTotal = suma(todos, "gasto"); // Pendientes ya fueron excluidos por datos()
+  const saldo = ingresos - gastosTotal; // Acumulado desde el primer movimiento
+  $("saldoActual").textContent = dinero(saldo); $("saldoActual").classList.toggle("neg", saldo < 0); // Total acumulado
+  $("saldoIngresos").textContent = dinero(ingresos); $("saldoGastos").textContent = dinero(gastosTotal); // Totales del mismo ámbito
+} // Fin de renderSaldo
 
 function alertas() { // Tarjetas de aviso sobre cobros y pagos
   const caja = $("alertas"); // Contenedor
@@ -422,7 +437,7 @@ function mostrar(editor = true) { // Redibuja la pantalla (editor=false no toca 
   if (editor) listarCategorias(); // Actualiza el editor de categorías
   actualizarPeriodo(); // Muestra el selector de período que corresponde
   const todos = datos(); // Movimientos concretados del ámbito
-  renderInicio(todos); renderAnalisis(todos); renderMovs(); dibujarPendientes(); alertas(); // Dibuja cada pantalla
+  renderInicio(todos); renderSaldo(todos); renderAnalisis(todos); renderMovs(); dibujarPendientes(); alertas(); // Dibuja cada pantalla
 } // Fin de mostrar
 
 function alCambiarIdioma() { // escribe de nuevo todo lo que depende del idioma (la llama elegirIdioma)

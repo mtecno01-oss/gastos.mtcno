@@ -44,6 +44,20 @@
       <div id="listaGastos" class="lista-cat"></div> <!-- Gastos por categoría, con presupuestos -->
     </div>
 
+    <div data-vista="saldo" hidden> <!-- SALDO ACUMULADO -->
+      <h1 class="titulo-vista" data-i18n="sal.titulo">SALDO ACTUAL</h1>
+      <p class="compara" data-i18n="sal.ayuda">Ingresos menos gastos concretados de todo el historial.</p>
+      <section class="saldo-acum">
+        <small data-i18n="sal.neto">SALDO ACUMULADO</small>
+        <b id="saldoActual">$ 0,00</b>
+      </section>
+      <div class="saldo-partes">
+        <div><small data-i18n="sal.ingresos">INGRESOS CONCRETADOS</small><b id="saldoIngresos">$ 0,00</b></div>
+        <div><small data-i18n="sal.gastos">GASTOS CONCRETADOS</small><b id="saldoGastos">$ 0,00</b></div>
+      </div>
+      <p class="compara" data-i18n="sal.ambito">El total corresponde al ámbito seleccionado.</p>
+    </div>
+
     <div data-vista="analisis" hidden> <!-- ANÁLISIS -->
       <div class="chips centro" id="rangoAn"> <!-- Mes o Año -->
         <button type="button" class="chip activo" data-rango="mes" data-i18n="per.mes">Mes</button>
@@ -98,9 +112,10 @@
 
   <button type="button" id="fab" class="fab" data-i18n-aria="fab.nuevo" aria-label="Nuevo movimiento">+</button> <!-- Botón flotante para agregar un movimiento -->
 
-  <nav> <!-- Barra inferior con cinco pestañas -->
+  <nav> <!-- Barra inferior con seis pestañas -->
     <button type="button" data-ir="inicio" class="activo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg><span data-i18n="nav.inicio">Inicio</span></button>
     <button type="button" data-ir="analisis"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3v9h9"/></svg><span data-i18n="nav.analisis">Análisis</span></button>
+    <button type="button" data-ir="saldo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16v13H4z"/><path d="M4 10h16M8 15h4"/><path d="M7 4h13"/></svg><span data-i18n="nav.saldo">Saldo actual</span></button>
     <button type="button" data-ir="movs"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/></svg><span data-i18n="nav.movs">Movimientos</span></button>
     <button type="button" data-ir="pend" id="navPend"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span data-i18n="nav.pend">Pendientes</span></button>
     <button type="button" data-ir="ajustes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg><span data-i18n="nav.ajustes">Ajustes</span></button>
