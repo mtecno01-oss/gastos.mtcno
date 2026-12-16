@@ -1,4 +1,4 @@
-const CACHE = "gastos-v14"; // Copia de la app; súbelo de número cada vez que cambies archivos
+const CACHE = "gastos-v16"; // Copia de la app; súbelo de número cada vez que cambies archivos
 const CACHE_OCR = "gastos-ocr-v1"; // Copia aparte del lector de tickets (pesa ~10 MB): no se borra al actualizar la app
 const ARCHIVOS = ["./", "index.html", "estilos.css", "idiomas.js", "app.js", "archivos.js", "vistas.js", "escaner.js", "manifest.json", "icono-192.png", "icono-512.png", "icono-maskable-512.png", "logo-splash.jpg", "logo-header.jpg"]; // Archivos que se guardan para usar sin internet
 

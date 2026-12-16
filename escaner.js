@@ -3,13 +3,19 @@
 // El lector de texto (carpeta ocr/) se carga solo la primera vez que escaneas, para que la app abra rápido.
 
 const REGLAS = [ // [categorías candidatas, palabras del ticket]: se usa la primera candidata que exista en tu lista (se prueban en este orden)
-  [["Gasolina", "Transporte"], ["ypf", "shell", "axion", "puma", "estacion de servicio", "combustible", "nafta", "gasoil"]], // Combustible
-  [["Taxi", "Transporte"], ["uber", "cabify", "taxi", "remis"]], // Viajes en auto
-  [["Transporte"], ["peaje", "sube", "estacionamiento"]], // Otros transportes
+  [["Gasolina", "Transporte", "Transporte y envíos"], ["ypf", "shell", "axion", "puma", "estacion de servicio", "combustible", "nafta", "gasoil"]], // Combustible
+  [["Taxi", "Transporte", "Transporte y envíos"], ["uber", "cabify", "taxi", "remis"]], // Viajes en auto
+  [["Transporte", "Transporte y envíos"], ["peaje", "correo", "andreani", "oca", "cadeteria", "flete", "sube", "estacionamiento"]], // Otros transportes
   [["Salud"], ["farmacia", "farmacity", "drogueria", "medicamento", "clinica", "sanatorio", "optica", "laboratorio", "odontologia", "ibuprofeno", "paracetamol"]], // Salud
-  [["Internet", "Hogar"], ["internet", "fibertel", "telecentro", "iplan"]], // Internet
-  [["Alquiler", "Hogar"], ["alquiler", "inmobiliaria", "expensas"]], // Alquiler
-  [["Hogar"], ["ferreteria", "easy", "sodimac", "pintureria", "corralon", "luz", "edenor", "edesur", "metrogas", "aysa", "limpieza", "bazar"]], // Casa y servicios
+  [["Internet", "Servicios", "Hogar"], ["internet", "fibertel", "telecentro", "iplan"]], // Internet
+  [["Alquiler", "Alquiler del local", "Hogar"], ["alquiler", "inmobiliaria", "expensas"]], // Alquiler
+  [["Hogar", "Repuestos y herramientas", "Mantenimiento", "Servicios"], ["ferreteria", "easy", "sodimac", "pintureria", "corralon", "luz", "edenor", "edesur", "metrogas", "aysa", "limpieza", "bazar"]], // Casa y servicios
+  [["Repuestos y herramientas"], ["repuestos", "electronica", "componentes", "celulares", "accesorios", "herramientas", "soldador"]], // Repuestos (Negocio)
+  [["Publicidad y marketing"], ["publicidad", "imprenta", "grafica", "carteleria", "facebook ads", "google ads", "meta ads", "instagram"]], // Publicidad (Negocio)
+  [["Impuestos"], ["afip", "arca", "arba", "agip", "monotributo", "impuesto", "rentas", "municipalidad"]], // Impuestos (Negocio)
+  [["Honorarios"], ["contador", "estudio contable", "abogado", "escribania", "gestoria"]], // Honorarios (Negocio)
+  [["Software y suscripciones"], ["microsoft", "adobe", "google workspace", "hosting", "dominio", "suscripcion"]], // Software (Negocio)
+  [["Comisiones bancarias"], ["comision", "mercado pago", "mercadopago", "payway", "banco"]], // Comisiones (Negocio)
   [["Gimnasio"], ["gimnasio", "gym", "crossfit", "pilates", "megatlon"]], // Gimnasio
   [["Café", "Restaurante", "Comida"], ["cafe", "cafeteria", "starbucks", "havanna"]], // Cafeterías
   [["Restaurante", "Comida"], ["restaurante", "resto", "parrilla", "pizzeria", "burger", "mcdonalds", "lomito", "empanadas", "rotiseria", "cerveceria", "bar", "sushi", "delivery"]], // Restaurantes

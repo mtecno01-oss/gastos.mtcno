@@ -64,7 +64,7 @@ function asegurarOpcion(sel, valor, texto) { // Agrega una opción a un selector
 
 function llenarSelect() { // Rellena el selector de categorías según el tipo y ajusta el formulario
   const actual = $("categoria").value; // Recuerda la elección
-  const nombres = $("tipo").value === "ingreso" ? INGRESOS : categorias.map((c) => c.nombre); // Lista según el tipo (con los nombres guardados)
+  const nombres = $("tipo").value === "ingreso" ? ingresosDe() : categorias.map((c) => c.nombre); // Lista según el tipo (con los nombres guardados)
   $("categoria").replaceChildren(...nombres.map((n) => { const o = crear("option", "", nombreCat(n)); o.value = n; return o; })); // Opciones: se ven traducidas, se guardan con su nombre
   if (nombres.includes(actual)) $("categoria").value = actual; // Restaura la elección si existe
   $("datosVenta").hidden = ambito !== "negocio"; // Cliente y producto solo en modo negocio
@@ -122,16 +122,17 @@ function barras(contenedor, d, total) { // Barras horizontales (clientes, produc
   } // Fin del for
 } // Fin de barras
 
-function columnas(caja, lista, doble) { // Columnas por mes. doble = ingresos y gastos juntos
+function columnas(caja, lista, doble, claves = ["ing", "gas"], clases = ["in", "ga"]) { // Columnas por mes. doble = dos barras juntas (por defecto ingresos y gastos; "claves" y "clases" permiten comparar otras cosas, como un año contra otro)
   caja.replaceChildren(); // Borra lo anterior
-  const hayDatos = lista.some((x) => x.gas > 0 || (doble && x.ing > 0)); // ¿Hay algún monto en estos meses?
+  const [k1, k2] = claves; // Nombre de los dos valores de cada columna (el segundo es el que se usa si no es doble)
+  const hayDatos = lista.some((x) => x[k2] > 0 || (doble && x[k1] > 0)); // ¿Hay algún monto en estos meses?
   caja.classList.toggle("sinDatos", !hayDatos); // Sin datos, la caja no reserva altura
   if (!hayDatos) return vacio(caja, t("an.sinMeses")); // Muestra un mensaje y termina
-  const max = Math.max(...lista.map((x) => Math.max(x.gas, doble ? x.ing : 0)), 1); // Mayor valor para escalar
+  const max = Math.max(...lista.map((x) => Math.max(x[k2], doble ? x[k1] : 0)), 1); // Mayor valor para escalar
   for (const x of lista) { // Recorre los meses
     const col = crear("div", x.actual ? "actual" : ""); // Columna del mes
     const par = crear("span", "par"); // Contenedor de las barras
-    for (const [clase, v] of doble ? [["in", x.ing], ["ga", x.gas]] : [["", x.gas]]) { // Una o dos barras
+    for (const [clase, v] of doble ? [[clases[0], x[k1]], [clases[1], x[k2]]] : [["", x[k2]]]) { // Una o dos barras
       const b = crear("i", clase); // Barra
       b.style.height = (v / max * 100) + "%"; // Alto proporcional
       b.title = dinero(v); // Monto al mantener el dedo o el cursor
@@ -253,7 +254,59 @@ function renderAnalisis(todos) { // Dibuja Análisis: gráfico, categorías, evo
   barras($("porProducto"), agrupar(iR, "producto"), suma(iR, "ingreso")); // Ventas por producto (modo Negocio)
   barras($("porMetodo"), agrupar(delTipo, "metodo"), total); // Métodos de pago o de cobro
   $("tituloMetodo").textContent = tipoAn === "ingreso" ? t("an.comoCobras") : t("an.comoPagas"); // Título según el tipo
+  renderComparacion(todos); // NUEVO: comparación con años anteriores (solo aparece si hay datos de años anteriores)
 } // Fin de renderAnalisis
+
+// ---------- Análisis: comparación con años anteriores (NUEVO) ----------
+function variacion(act, prev) { // Texto del cambio entre dos montos: "▲ 12%", "▼ 5%", "= 0%" o "nuevo"
+  if (!prev) return act ? t("an.nuevo") : "—"; // Sin monto anterior: es nuevo (o no hay nada)
+  const p = Math.round((act - prev) / prev * 100); // Porcentaje de cambio
+  return (p > 0 ? "▲ " : p < 0 ? "▼ " : "= ") + Math.abs(p) + "%"; // Flecha y porcentaje
+} // Fin de variacion
+
+const claseVar = (act, prev, tipo) => (act === prev ? "" : (act > prev) === (tipo === "ingreso") ? "mejor" : "peor"); // Verde si mejoró (más ingresos o menos gastos) y rojo si empeoró
+
+function renderComparacion(todos) { // Compara el período elegido con el mismo período de un año anterior (el más reciente que tenga datos)
+  const sec = $("compAnios"); // Sección completa
+  const [a, m] = mesActual().split("-").map(Number); // Año y mes elegidos
+  const sel = rangoAn === "anio" ? Number(anioActual()) : a; // Año que se está mirando
+  const previos = [...new Set(todos.map((g) => Number(g.fecha.slice(0, 4))))].filter((y) => y < sel).sort((x, y) => y - x); // Años anteriores con datos (el más reciente primero)
+  sec.hidden = !previos.length; // Si no hay años anteriores, la sección se oculta
+  if (!previos.length) return; // Y no hace falta dibujar nada
+  const ant = previos[0]; // Año contra el que se compara
+  const anios = [...new Set([...todos.map((g) => Number(g.fecha.slice(0, 4))).filter((y) => y <= sel), sel])].sort((x, y) => x - y).slice(-5); // Hasta 5 años, terminando en el elegido
+  columnas($("compAniosCol"), anios.map((y) => { const l = todos.filter((g) => g.fecha.startsWith(y + "-")); return { nombre: String(y), actual: y === sel, ing: suma(l, "ingreso"), gas: suma(l, "gasto") }; }), true); // Columnas de ingresos y gastos de cada año
+  const delAnio = (y) => todos.filter((g) => g.fecha.startsWith(y + "-")); // Movimientos de un año
+  const lA = delAnio(sel), lB = delAnio(ant); // Año elegido y año de comparación
+  const nombreTipo = tipoAn === "ingreso" ? t("fil.ingresos") : t("fil.gastos"); // "Ingresos" o "Gastos" (según el botón de arriba)
+  columnas($("compMesMes"), Array.from({ length: 12 }, (_, i) => { const p = pad(i + 1); return { nombre: mesCorto(i), actual: rangoAn === "mes" && i === m - 1, ant: suma(lB.filter((g) => g.fecha.slice(5, 7) === p), tipoAn), act: suma(lA.filter((g) => g.fecha.slice(5, 7) === p), tipoAn) }; }), true, ["ant", "act"], ["ant", tipoAn === "ingreso" ? "in" : "ga"]); // 12 meses: año anterior (gris) y año elegido (verde o naranja)
+  $("tituloMesMes").textContent = t("an.mesAnio", { tipo: nombreTipo, a: sel, b: ant }); // Título de la comparación mes a mes
+  const punto = (clase, texto) => { const s = crear("span"); s.append(crear("i", clase), String(texto)); return s; }; // Punto de color con su texto (para la leyenda)
+  $("leyMesMes").replaceChildren(punto("ant", ant), punto(tipoAn === "ingreso" ? "in" : "ga", sel)); // Leyenda: año anterior y año elegido
+  const pref = (y) => (rangoAn === "anio" ? y + "-" : y + "-" + pad(m) + "-"); // Comienzo de las fechas del período (el año o el mes de ese año)
+  const pA = todos.filter((g) => g.fecha.startsWith(pref(sel))), pB = todos.filter((g) => g.fecha.startsWith(pref(ant))); // Movimientos del período elegido y del mismo período del año de comparación
+  const etiqueta = (y) => (rangoAn === "anio" ? String(y) : mesCorto(m - 1) + " " + y); // Nombre del período: "2026" o "dic 2026"
+  const lblA = etiqueta(sel), lblB = etiqueta(ant); // Nombres de los dos períodos
+  const linea = (clave, tipo) => { const x = suma(pA, tipo), y = suma(pB, tipo); const s = crear("span", "", t(clave, { la: lblA, lb: lblB, a: dinero(x), b: dinero(y) }) + " · "); s.append(crear("span", "var " + claseVar(x, y, tipo), variacion(x, y))); return s; }; // Una línea de resumen con su cambio
+  $("resumenComp").replaceChildren(linea("an.compIng", "ingreso"), document.createElement("br"), linea("an.compGas", "gasto")); // Resumen de ingresos y gastos
+  $("tituloCatComp").textContent = t("an.catComp", { tipo: nombreTipo, a: lblA, b: lblB }); // Título de la comparación por categoría
+  const cA = agrupar(pA.filter((g) => tipoDe(g) === tipoAn)), cB = agrupar(pB.filter((g) => tipoDe(g) === tipoAn)); // Total por categoría en cada período
+  const nombres = [...new Set([...Object.keys(cA), ...Object.keys(cB)])].sort((x, y) => Math.max(cB[y] || 0, cA[y] || 0) - Math.max(cB[x] || 0, cA[x] || 0)).slice(0, 10); // Las 10 categorías con más movimiento
+  const cont = $("compCats"); // Lista en pantalla
+  cont.replaceChildren(); // Borra lo anterior
+  if (!nombres.length) vacio(cont, t("an.sinMov")); // Sin datos
+  for (const nombre of nombres) { // Una fila por categoría
+    const x = cA[nombre] || 0, y = cB[nombre] || 0; // Monto del período elegido y del de comparación
+    const fila = crear("button", "fila-cat"); // Fila tocable
+    fila.type = "button"; fila.onclick = () => verCategoria(nombre, tipoAn, rangoAn); // Al tocarla, muestra sus movimientos del período elegido
+    const detalle = crear("small", "", lblB + ": " + dinero(y) + " · "); // Monto de comparación
+    detalle.append(crear("span", "var " + claseVar(x, y, tipoAn), variacion(x, y))); // Y cuánto cambió
+    const txt = crear("div", "txt"); // Texto de la fila
+    txt.append(crear("span", "nombre", nombreCat(nombre)), detalle); // Nombre y detalle
+    fila.append(circulo(nombre, tipoAn), txt, crear("b", "", dinero(x))); // Arma la fila
+    cont.append(fila); // La muestra
+  } // Fin del for
+} // Fin de renderComparacion
 
 // ---------- Movimientos: ver, editar y borrar ----------
 const hayFiltros = () => JSON.stringify(filtro) !== JSON.stringify(FILTRO_BASE); // True si hay algún filtro distinto del básico
@@ -279,7 +332,7 @@ function botonIcono(simbolo, etiqueta, accion) { // Botón redondo chico con un 
 async function borrarMovimiento(g) { // Borra un movimiento (con confirmación en una ventana de la app)
   if (!(await confirmar(t("gen.confirmarMov"), t("gen.borrar")))) return false; // Si cancela, no borra
   if (g.foto && typeof borrarFoto === "function") borrarFoto(g.id); // Borra también su foto
-  gastos = gastos.filter((x) => x.id !== g.id); guardar(); mostrar(false); aviso(t("gen.borrado")); // Borra, guarda y redibuja
+  gastos = gastos.filter((x) => x.id !== g.id && x.vinculo !== g.id); guardar(); mostrar(false); aviso(t("gen.borrado")); // Borra (y también su ingreso espejo, si lo tenía), guarda y redibuja
   return true; // Se borró
 } // Fin de borrarMovimiento
 
@@ -334,7 +387,7 @@ function dibujarFiltros() { // Dibuja todas las opciones de la hoja de filtros
   chipsDe("chTipo", [["todos", t("fil.todos")], ["ingreso", t("fil.ingresos")], ["gasto", t("fil.gastos")]], "tipo"); // Tipo
   chipsDe("chEstado", [["concretado", t("fil.concretados")], ["pendiente", t("fil.pendientes")], ["todos", t("fil.todos")]], "estado"); // Estado
   chipsDe("chMetodo", [["todos", t("fil.todos")], ...METODOS.map((m) => [m, nombreMetodo(m)])], "metodo"); // Método de pago
-  const nombres = [...new Set([...categorias.map((c) => c.nombre), ...INGRESOS, ...gastos.filter((g) => ambDe(g) === ambito).map((g) => g.categoria)])]; // Todas las categorías (sin repetir)
+  const nombres = [...new Set([...categorias.map((c) => c.nombre), ...ingresosDe(), ...gastos.filter((g) => ambDe(g) === ambito).map((g) => g.categoria)])]; // Todas las categorías (sin repetir)
   chipsDe("chCategoria", [["todos", t("fil.todas")], ...nombres.map((n) => [n, nombreCat(n)])], "categoria"); // Categoría
 } // Fin de dibujarFiltros
 
@@ -363,6 +416,7 @@ function dibujarPendientes() { // Dibuja las listas de cobros y pagos pendientes
 // ---------- Categorías (editor) ----------
 function listarCategorias() { // Dibuja el editor de categorías
   const ul = $("listaCategorias"); // Lista en pantalla
+  document.querySelector("#hojaCategorias h2").textContent = t("cat.titulo") + " · " + t("amb." + ambito); // NUEVO: el título indica si editas las categorías de Personal o de Negocio
   ul.replaceChildren(); // Borra lo anterior
   for (const c of categorias) { // Recorre las categorías
     const li = crear("li", "cat"); // Fila
@@ -506,8 +560,9 @@ function abrirEdicion(g) { // Abre el formulario con los datos de un movimiento 
 document.querySelectorAll("nav button").forEach((b) => b.addEventListener("click", () => irA(b.dataset.ir))); // Botones de la barra inferior
 document.querySelectorAll("[data-amb]").forEach((b) => b.addEventListener("click", () => { // Botones Personal / Negocio
   ambito = b.dataset.amb; // Guarda el ámbito elegido
+  usarCats(); // NUEVO: cambia a la lista de categorías del ámbito elegido (de app.js)
   try { localStorage.setItem(AMB, JSON.stringify(ambito)); } catch {} // Lo recuerda en el navegador
-  aplicarAmbito(); mostrar(false); // Ajusta y redibuja
+  aplicarAmbito(); mostrar(); // Ajusta y redibuja (también el editor de categorías, que ahora es distinto en cada ámbito)
 })); // Fin del evento
 document.querySelectorAll("[data-hoja]").forEach((b) => b.addEventListener("click", () => abrirHoja(b.dataset.hoja))); // Filas de Ajustes que abren una hoja
 document.querySelectorAll("[data-cerrar]").forEach((b) => b.addEventListener("click", () => cerrarHoja())); // Botones X
@@ -547,6 +602,7 @@ $("formulario").addEventListener("submit", (e) => { // Al guardar un movimiento 
   if ($("pendiente").checked) { g.pendiente = true; g.vence = $("vence").value; } else { delete g.pendiente; delete g.vence; } // Pendiente (con su vencimiento) o concretado
   const eraEdicion = !!editando; // ¿Era una edición?
   if (!eraEdicion) { if (typeof alGuardarMovimiento === "function") alGuardarMovimiento(g); gastos.push(g); } // Si es nuevo: adjunta la foto del ticket (si lo pediste) y lo agrega
+  sincronizarRetiro(g); // NUEVO: si es un Retiro del dueño, lo refleja como ingreso "Salario" en Personal (de app.js)
   guardar(); // Guarda
   if (!eraEdicion) limpiarCampos(); // Limpia los campos del movimiento nuevo
   if (!g.pendiente) { $("mes").value = g.fecha.slice(0, 7); $("anio").value = g.fecha.slice(0, 4); } // Muestra el período guardado
@@ -590,7 +646,7 @@ $("continuar").addEventListener("click", () => { // Al continuar
 $("borrarTodo").addEventListener("click", async () => { // Botón borrar todos mis datos
   if (!(await confirmar(t("bor.c1"), t("bor.si")))) return; // Primera confirmación
   if (!(await confirmar(t("bor.c2"), t("bor.si")))) return; // Segunda confirmación
-  try { for (const k of [CLAVE, CLAVE_CAT, AMB, ACEP, "catmig_v1", CLAVE_IDIOMA]) localStorage.removeItem(k); } catch {} // Borra todo lo guardado
+  try { for (const k of [CLAVE, CLAVE_CAT, CLAVE_CAT_NEG, AMB, ACEP, "catmig_v1", "catneg_v1", CLAVE_IDIOMA]) localStorage.removeItem(k); } catch {} // Borra todo lo guardado
   if (typeof indexedDB !== "undefined") await new Promise((ok) => { try { const q = indexedDB.deleteDatabase("tickets_v1"); q.onsuccess = q.onerror = q.onblocked = ok; setTimeout(ok, 1500); } catch { ok(); } }); // Borra también las fotos de tickets
   location.reload(); // Reinicia la app en blanco
 }); // Fin del evento

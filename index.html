@@ -73,6 +73,17 @@
       <h2 class="seccion" id="tituloEvolucion">Últimos 6 meses</h2>
       <p class="leyenda"><span><i class="in"></i><span data-i18n="an.leyIng">Ingresos</span></span><span><i class="ga"></i><span data-i18n="an.leyGas">Gastos</span></span></p> <!-- Leyenda de colores -->
       <div id="evolucion" class="meses"></div> <!-- Columnas por mes -->
+      <section id="compAnios" hidden> <!-- NUEVO: comparación con años anteriores (vistas.js la muestra solo si hay datos de años anteriores) -->
+        <h2 class="seccion" data-i18n="an.anioAnio">Año contra año</h2>
+        <p class="leyenda"><span><i class="in"></i><span data-i18n="an.leyIng">Ingresos</span></span><span><i class="ga"></i><span data-i18n="an.leyGas">Gastos</span></span></p> <!-- Leyenda de colores -->
+        <div id="compAniosCol" class="meses"></div> <!-- Columnas por año -->
+        <h2 class="seccion" id="tituloMesMes">Mes a mes</h2> <!-- Título (lo escribe vistas.js) -->
+        <p class="leyenda" id="leyMesMes"></p> <!-- Leyenda: año anterior y año elegido -->
+        <div id="compMesMes" class="meses"></div> <!-- Columnas por mes: un año contra otro -->
+        <h2 class="seccion" id="tituloCatComp">Categorías</h2> <!-- Título (lo escribe vistas.js) -->
+        <p id="resumenComp" class="compara"></p> <!-- Ingresos y gastos de los dos períodos -->
+        <div id="compCats" class="lista-cat"></div> <!-- Categorías con su cambio -->
+      </section>
       <section data-solo="negocio" hidden><h2 class="seccion" data-i18n="an.clientes">Mejores clientes</h2><div id="porCliente"></div></section> <!-- Solo modo Negocio -->
       <section data-solo="negocio" hidden><h2 class="seccion" data-i18n="an.productos">Ventas por producto</h2><div id="porProducto"></div></section> <!-- Solo modo Negocio -->
       <h2 class="seccion" id="tituloMetodo">Cómo pagas</h2>

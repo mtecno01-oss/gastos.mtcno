@@ -148,7 +148,7 @@ async function importarCsv(texto) { // Importa un documento CSV de ingresos y eg
   nuevos.forEach((m, i) => { // Agrega cada movimiento
     m.id = base + i; // Id único
     gastos.push(m); // Lo suma a la lista
-    if (m.tipo === "gasto" && !categorias.some((c) => c.nombre === m.categoria)) agregarCategoria(m.categoria); // Crea la categoría de gasto si no existe (con su propio color)
+    if (m.tipo === "gasto" && !listaCats(m.ambito).some((c) => c.nombre === m.categoria)) agregarCategoria(m.categoria, 0, "", "", listaCats(m.ambito)); // Crea la categoría de gasto si no existe (en la lista del ámbito del movimiento)
   }); // Fin del forEach
   guardar(); mostrar(); aviso(t("csv.importados", { n: nuevos.length })); // Guarda y redibuja
   if (errores.length) avisoDlg(t("csv.omitidas", { n: errores.length }) + detalle); // Avisa qué se omitió
@@ -161,7 +161,10 @@ function importarJson(texto) { // Importa una copia completa (JSON) de esta app
   if (!Array.isArray(nuevos)) throw new Error(t("csv.noCopia")); // Verifica el formato
   const ids = new Set(gastos.map((g) => g.id)); // Ids existentes
   gastos = gastos.concat(nuevos.filter((g) => valido(g) && !ids.has(g.id)).map(({ foto, ...resto }) => resto)); // Suma solo los válidos y nuevos (sin la marca de foto: las fotos no viajan en las copias)
-  if (Array.isArray(d.categorias)) for (const c of d.categorias) if (c && c.nombre && !categorias.some((x) => x.nombre === c.nombre)) agregarCategoria(String(c.nombre), c.presupuesto, c.color, c.icono); // Suma categorías que faltan (presupuesto nunca negativo; conserva su color e ícono si son válidos)
+  const sumarCats = (lista, origen) => { if (Array.isArray(origen)) for (const c of origen) if (c && c.nombre && !lista.some((x) => x.nombre === c.nombre)) agregarCategoria(String(c.nombre), c.presupuesto, c.color, c.icono, lista); }; // NUEVO: suma a una lista las categorías que le faltan (presupuesto nunca negativo; conserva color e ícono si son válidos)
+  sumarCats(listaCats("personal"), d.categorias); // Categorías personales (las copias antiguas traían solo esta lista)
+  sumarCats(listaCats("negocio"), d.categoriasNegocio); // NUEVO: categorías del negocio (copias nuevas)
+  for (const g of gastos) if (ambDe(g) === "negocio" && tipoDe(g) === "gasto" && !listaCats("negocio").some((c) => c.nombre === g.categoria)) agregarCategoria(g.categoria, 0, "", "", listaCats("negocio")); // NUEVO: si un gasto de negocio usa una categoría que no está, la crea
   guardar(); mostrar(); aviso(t("csv.copiaOk")); // Guarda y redibuja
 } // Fin de importarJson
 
@@ -190,7 +193,7 @@ $("plantillaCsv").addEventListener("click", () => { // Botón plantilla para lle
 }); // Fin del evento
 
 $("exportar").addEventListener("click", () => { // Botón copia completa (JSON)
-  descargar("gastos-" + hoy() + ".json", JSON.stringify({ gastos, categorias, aceptacion }, null, 2), "application/json"); // Descarga todo: movimientos, categorías y aceptación
+  descargar("gastos-" + hoy() + ".json", JSON.stringify({ gastos, categorias: listaCats("personal"), categoriasNegocio: listaCats("negocio"), aceptacion }, null, 2), "application/json"); // Descarga todo: movimientos, categorías de Personal y de Negocio, y aceptación
 }); // Fin del evento
 
 $("importar").addEventListener("change", async (e) => { // Al elegir un archivo para importar
